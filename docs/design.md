@@ -48,6 +48,8 @@ Secrets: the Atlas connection string lives only in `backend/.env`, never in code
 
 Hosting is out of scope for the first build. Development runs on the owner's laptop against Atlas.
 
+Uptime: the deployed backend is pinged every 5 minutes by UptimeRobot (monitor: https://dashboard.uptimerobot.com/monitors/804968299), which probes `/api/health` and also keeps the free-tier server awake. **[Owner, 2026-12-09]**
+
 ## 4. Domain rules
 
 Day, Task, Comment, Carry-over and Period are as defined in the project description.
@@ -90,7 +92,7 @@ JSON over HTTP under `/api`. Exact shapes are the builder's; these behaviours mu
 | `PUT /api/days/{date}/comment` | Save the note `{text}`. |
 | `GET /api/review?start=&end=` | Done count, Remaining count, per-day `{date, done, left}`, Done list and Remaining list (oldest first, with origin day and open days). The client computes ranges for this week, last week, this month. Weeks start Monday. |
 | `GET /api/search?q=` | Matching tasks and notes grouped by day, newest first, each with a snippet. Capped at 50 days of results. |
-| `GET /api/health` | Liveness plus a database ping. |
+| `GET` / `HEAD /api/health` | Liveness plus a database ping. HEAD returns the same status with no body (monitors probe with it). |
 | `POST /api/assistant` | Body: AG-UI `RunAgentInput` `{threadId, runId, messages, resume?, forwardedProps: {today}}`. Streams AG-UI events as server-sent events; a resume is the same request with `resume[]`. See §7a. |
 | `GET /api/assistant/threads` | Conversations `[{id, title, updated_at, pending}]`, newest first. |
 | `GET /api/assistant/threads/{id}` | `{messages, pending}`: user and assistant text, each answered `ask_user` question (assistant) and its answer (user; `Skipped` if dismissed), and the open questions (or `null`). 404 if unknown. |
