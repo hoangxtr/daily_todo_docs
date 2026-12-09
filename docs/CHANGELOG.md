@@ -2,6 +2,10 @@
 
 One line per finished feature, newest first: date · feature · plan · PRs.
 
+- 2026-12-09 · Assistant `update_task` can delete a task's whole chain; the confirm gate asks for deletes only · no plan · BE #17
+- 2026-12-09 · Edit a task's text (whole chain) from the task menu; assistant `update_task` replaces `set_task_status` · no plan · BE #14, FE #19 (browser check pending)
+- 2026-12-09 · Answered `ask_user` questions stay in the conversation (live and after reload); question card scrolls with many questions; routes refactor and complexity guard · plans/done/2026-11-07-ask-user-history.md · BE #15, #16, FE #20, #21 (browser check pending)
+- 2026-12-09 · Thread history loads in two queries (`BatchedMongoDBSaver`) · plans/done/2026-11-05-thread-history-speed.md · BE #13
 - 2026-11-05 · Day page focus layout: progress ring, Now card, notes beside tasks, finish animations · plans/done/2026-11-05-day-focus-redesign.md (11F browser check pending) · FE #18
 - 2026-11-05 · Assistant replies render as markdown · no plan · BE #11, FE #15
 - 2026-11-05 · Carry-over runs through `POST /api/sync` once per page load; a far-future `today` is rejected; `GET /api/days/{date}` is read-only · plans/done/2026-11-05-sync-endpoint.md · BE #7 (with #9, #10), FE #14
