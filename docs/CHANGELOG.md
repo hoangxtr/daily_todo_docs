@@ -2,6 +2,7 @@
 
 One line per finished feature, newest first: date · feature · plan · PRs.
 
+- 2026-12-10 · Chat with the assistant from Telegram (`/timezone`, `/new`, buttons for questions); flaky history test fixed · plans/done/2026-12-10-telegram.md (live; token rotation pending) · BE #19
 - 2026-12-09 · Assistant `update_task` can delete a task's whole chain; the confirm gate asks for deletes only · no plan · BE #17
 - 2026-12-09 · Edit a task's text (whole chain) from the task menu; assistant `update_task` replaces `set_task_status` · no plan · BE #14, FE #19 (browser check pending)
 - 2026-12-09 · Answered `ask_user` questions stay in the conversation (live and after reload); question card scrolls with many questions; routes refactor and complexity guard · plans/done/2026-11-07-ask-user-history.md · BE #15, #16, FE #20, #21 (browser check pending)

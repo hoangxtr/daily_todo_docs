@@ -23,3 +23,4 @@ Rules:
 | [0010](0010-confirm-gate-and-ask-user.md) | Hard confirm gate and `ask_user`, both via `interrupt()` | Accepted |
 | [0011](0011-ag-ui-protocol.md) | AG-UI 1.0 with hand-built events | Accepted |
 | [0012](0012-day-page-focus-layout.md) | Day page "Focus & depth" layout | Accepted |
+| [0013](0013-telegram-today-from-timezone.md) | Telegram: "today" from a stored timezone | Accepted |

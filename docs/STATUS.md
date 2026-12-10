@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-09. A snapshot of now; see `../WORKING.md` for how to keep it.
+Updated 2026-12-10. A snapshot of now; see `../WORKING.md` for how to keep it.
 
 ## Now
 
@@ -16,13 +16,14 @@ First release + assistant. Plans: `plans/2026-10-22-backend.md`, `plans/2026-10-
 | FE | 8 End-to-end check | In progress: API checks pass; browser walk-through pending (branch `docs/task-8-api-check`) |
 | FE | 9 Connect assistant panel | 9A-9E merged (PR #13). Next: 9F real run in a browser (owner). |
 | FE+BE | Assistant replies render as Markdown | Merged (BE #11, FE #15): bubble uses `MarkdownView`, shared `.dj-md` styles, prompt asks for Markdown. Not yet seen in a browser (light/dark, long list, table). |
-| FE+BE | Edit task text, assistant `update_task` (incl. delete), `ask_user` in history, question card scroll | All merged (BE #14 #15 #16 #17, FE #19 #20 #21). Browser check waiting on the owner: edit a task, delete via assistant, answer a question then reload and reopen from History, 5+ questions. Flaky `test_history_two_ask_user_calls` (~1 in 6). |
+| FE+BE | Edit task text, assistant `update_task` (incl. delete), `ask_user` in history, question card scroll | All merged (BE #14 #15 #16 #17, FE #19 #20 #21). Browser check waiting on the owner: edit a task, delete via assistant, answer a question then reload and reopen from History, 5+ questions. |
 | FE | 10A-10D Assistant panel polish | Merged (PR #16). 10E browser check waiting on the owner. |
 | FE | 11-0 to 11E Day page focus redesign | Merged (PR #18). 11F browser check waiting on the owner. |
 
 ## Next up
 
-- Chat with the assistant from Telegram: investigated (feasible, backend only), not decided yet. Before it: the deployed API has no login (ADR 0006 assumed it only ran on the laptop).
+- Telegram is live (webhook on `https://daily-todo-be-1.onrender.com`, owner confirmed it works, 2026-12-10). Left (owner): `/revoke` the bot token (it was shared in chat; some earlier messages were also read by an unknown consumer), then update it in `backend/.env` and on Render and register the webhook again.
+- The deployed API has no login (ADR 0006 assumed it only ran on the laptop).
 - FE 11F: browser walk-through of the Day page (widths 320/768/980/1024/1440, dark mode, reduced motion, keyboard, handover and Review screens). Plan `plans/done/2026-11-05-day-focus-redesign.md`, demo `design-assets/day-focus-demo.html`.
 
 - FE 8 browser walk-through: keyboard flow, widths 320/768/1024/1440, dark mode, focus rings (needs the owner or a browser tool).

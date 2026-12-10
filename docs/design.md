@@ -42,7 +42,7 @@ Anti-goals: a screen that looks like a form, dashboard or project-management too
 | Styling | Plain CSS with the design's tokens as CSS custom properties; CSS Modules or one stylesheet per component. No Tailwind, no UI kit. | **[Call]** |
 | Frontend tests | Vitest, Testing Library | **[Call]** |
 | Assistant | LangChain with Google Gemini (`langchain-google-genai`), model name from config | **[Owner]** LangChain + Gemini; model config **[Call]** |
-| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
+| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_CHAT_ID`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
 
 Secrets: the Atlas connection string lives only in `backend/.env`, never in code, docs or commits. The password was shared in chat on 2026-10-22, so rotate it in Atlas once the app runs. Atlas Network Access must allow the machine running the backend.
 
@@ -92,6 +92,7 @@ JSON over HTTP under `/api`. Exact shapes are the builder's; these behaviours mu
 | `PUT /api/days/{date}/comment` | Save the note `{text}`. |
 | `GET /api/review?start=&end=` | Done count, Remaining count, per-day `{date, done, left}`, Done list and Remaining list (oldest first, with origin day and open days). The client computes ranges for this week, last week, this month. Weeks start Monday. |
 | `GET /api/search?q=` | Matching tasks and notes grouped by day, newest first, each with a snippet. Capped at 50 days of results. |
+| `POST /api/telegram` | Telegram webhook, see §7b. 404 when not set up, 403 on a wrong secret, otherwise 200 at once. |
 | `GET` / `HEAD /api/health` | Liveness plus a database ping. HEAD returns the same status with no body (monitors probe with it). |
 | `POST /api/assistant` | Body: AG-UI `RunAgentInput` `{threadId, runId, messages, resume?, forwardedProps: {today}}`. Streams AG-UI events as server-sent events; a resume is the same request with `resume[]`. See §7a. |
 | `GET /api/assistant/threads` | Conversations `[{id, title, updated_at, pending}]`, newest first. |
@@ -158,6 +159,18 @@ Decided by the owner: a real assistant in the first build, built with LangChain,
 - **Resume:** `resume[]` entries `{interruptId, status: "resolved" | "cancelled", payload?}`, matched to pending questions by id. A new message while a question is pending → 409; a resume with nothing pending → 409; ids that don't match the pending set, or a wrongly shaped answer → 422. These read the real state, not the row's `pending` flag.
 - **Input checks:** every tool validates its inputs and returns a corrective message the model can act on (what is wrong, the rule, where to get the right value). The confirm gate never asks about a call that would fail those checks.
 - **Failure:** no API key → `503 {"detail": "Assistant not configured"}`; provider errors → `RUN_ERROR`, never a stack trace. At most 8 model calls per run.
+
+## 7b. Telegram
+
+The owner can chat with the same assistant from Telegram **[Owner, 2026-12-10]**. The rest is **[Call]** unless marked.
+
+- **Access:** the webhook checks Telegram's secret header and serves only the private chat `TELEGRAM_CHAT_ID`; other chat ids are logged and ignored.
+- **Handling:** 200 first, then background work, one update at a time (single instance). The last 100 `update_id`s are remembered, so a redelivery does nothing. Text messages and button taps only.
+- **Run:** carry-over sync, then the web panel's agent run. Replies are plain text, split at 4096 characters, with "typing" shown meanwhile.
+- **Conversation:** one thread (`tg-...`) until `/new` **[Owner]**; it appears in the web History.
+- **Today:** from the timezone the owner sets with `/timezone` **[Owner]** (ADR 0013). Without it the assistant does not run.
+- **Questions:** confirm and single choice are buttons; multiple choice is answered like `1,3`; free text is the next message. Several questions are asked one by one.
+- **Data:** `telegram_chat`, one row per chat: `timezone`, `thread_id`, `seen`, `answers`.
 
 ## 8. Repo layout [Call]
 
