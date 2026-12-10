@@ -20,7 +20,7 @@ Today the owner opens a note every day and types a date, a TODO list and a Comme
 
 ## 3. Who it is for
 
-A single user: a software/AI engineer who works across many tickets (IDs like `SAAM-2134`) and writes notes in English, sometimes mixed with another language. Desktop browser is the main device; the layout must still work at phone width. There is no sharing or collaboration, and no login for now.
+Anyone can use it, each with a private journal **[Owner, 2026-12-10]**. The first user, and the one it was designed around, is a software/AI engineer who works across many tickets (IDs like `SAAM-2134`) and writes notes in English, sometimes mixed with another language. Desktop browser is the main device; the layout must still work at phone width. There is no sharing or collaboration.
 
 ## 4. Goals
 
@@ -35,7 +35,6 @@ A single user: a software/AI engineer who works across many tickets (IDs like `S
 - Team features: assignment, sharing, comments from others.
 - Full project management: priorities, estimates, sprints, Jira sync.
 - Reminders and notifications.
-- Login and accounts (for now; revisit before the app is reachable by anyone else).
 
 Anti-goal: if it ends up slower to use than the plain note, it has failed, even if every feature works.
 
@@ -128,7 +127,7 @@ The reasons and rejected alternatives for technical decisions are in `decisions/
 | Comments per day | One free-text note per day. |
 | Device | Desktop browser first, working at phone width. |
 | Data storage | MongoDB Atlas (cloud). |
-| Login | None for now. |
+| Login | Google sign-in, one private journal per user (2026-12-10; reverses "none"). |
 | Assistant | Built for real in the first build, after the core app. |
 | Assistant conversations | Stored on the server so they survive reloads and restarts; the assistant speaks the AG-UI protocol and asks before every change. Decided 2026-11-04 (reverses "kept in the browser tab"). |
 
@@ -136,4 +135,4 @@ The reasons and rejected alternatives for technical decisions are in `decisions/
 
 1. **Old history:** should the existing text file be imported? If so, the strikethrough information is not in the file, so imported tasks would have no done status.
 2. **Weekly summary use:** is it only for the owner, or will it be pasted into reports or messages (which would affect export/copy features)?
-3. **Hosting:** where will the app run beyond the owner's laptop? Once it is reachable by others, login is no longer optional.
+3. **Opening sign-up:** needs account deletion, privacy lines and a published Google app first.

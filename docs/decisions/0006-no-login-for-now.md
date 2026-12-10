@@ -1,7 +1,7 @@
 # 0006: No login for now
 
 ## Status
-Accepted
+Superseded by [0014](0014-google-sign-in.md)
 
 ## Date
 2026-10-22 (written 2026-11-04)

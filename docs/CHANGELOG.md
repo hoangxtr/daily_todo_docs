@@ -2,6 +2,7 @@
 
 One line per finished feature, newest first: date · feature · plan · PRs.
 
+- 2026-12-10 · Multi-user phase 1: Google sign-in, private data per user, existing data moved to the owner · plans/done/2026-12-10-multi-user-phase-1.md · BE #21, FE #22
 - 2026-12-10 · Telegram readability: numbered options with number buttons, answered questions close, task lists with status marks · plans/done/2026-12-10-telegram-readability.md (check in real Telegram pending) · BE #20
 - 2026-12-10 · Chat with the assistant from Telegram (`/timezone`, `/new`, buttons for questions); flaky history test fixed · plans/done/2026-12-10-telegram.md (live; token rotation pending) · BE #19
 - 2026-12-09 · Assistant `update_task` can delete a task's whole chain; the confirm gate asks for deletes only · no plan · BE #17

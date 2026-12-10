@@ -8,7 +8,7 @@ Legend: **[Owner]** = decided by the owner. **[Call]** = chosen by the writer, n
 
 ## 1. Intent
 
-A single-user web app that replaces a plain-text daily work note. Each day has a TODO list and free-form comments. Unfinished tasks carry to the next day automatically. A review view counts what was finished or left over a week or month and lets the owner drill into the detail.
+A web app, one private journal per signed-in user, that replaces a plain-text daily work note. Each day has a TODO list and free-form comments. Unfinished tasks carry to the next day automatically. A review view counts what was finished or left over a week or month and lets the owner drill into the detail.
 
 The test every decision serves: it must feel faster than typing into the note. If it is slower to use than the note, it has failed even if every feature works.
 
@@ -21,7 +21,7 @@ Goals
 4. "How did my week/month go?" answered in one click, with drill-down.
 5. Notes stay free-form; writing a comment never feels like filling in a form.
 
-Non-goals: team features and sharing; priorities, estimates, sprints; Jira sync; reminders and notifications; authentication **[Owner]**; importing the old text history (see 10).
+Non-goals: team features and sharing; priorities, estimates, sprints; Jira sync; reminders and notifications; limits on assistant use **[Owner, 2026-12-10]**; importing the old text history (see 10).
 
 Anti-goals: a screen that looks like a form, dashboard or project-management tool; anything that makes daily use slower than the note; celebratory UI (no praise, no emoji, no confetti, no sound; motion on the Day page is limited as set out in [ADR 0012](decisions/0012-day-page-focus-layout.md), elsewhere a 120 ms fill or tint).
 
@@ -31,7 +31,7 @@ Anti-goals: a screen that looks like a form, dashboard or project-management too
 |---|---|---|
 | Backend | Python 3.12+, FastAPI, Pydantic v2 | **[Owner]** FastAPI; versions **[Call]** |
 | Database | MongoDB on MongoDB Atlas (cloud) | **[Owner]** |
-| Auth | None for now. The API is open to anyone with its URL; revisit before exposing it beyond the owner's machine. | **[Owner]** |
+| Auth | Google sign-in, then our own 30-day bearer token (see §4a). | **[Owner]** Google; token **[Call]** |
 | Repos | Two independent folders, each to become its own GitHub repo: `todo_app/backend`, `todo_app/frontend`. No shared code. The HTTP API is the only link. | **[Owner]** |
 | Mongo driver | PyMongo async client (`AsyncMongoClient`) | **[Call]** |
 | Backend tests | pytest, httpx `AsyncClient`, a separate test database | **[Call]** |
@@ -42,7 +42,7 @@ Anti-goals: a screen that looks like a form, dashboard or project-management too
 | Styling | Plain CSS with the design's tokens as CSS custom properties; CSS Modules or one stylesheet per component. No Tailwind, no UI kit. | **[Call]** |
 | Frontend tests | Vitest, Testing Library | **[Call]** |
 | Assistant | LangChain with Google Gemini (`langchain-google-genai`), model name from config | **[Owner]** LangChain + Gemini; model config **[Call]** |
-| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_CHAT_ID`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
+| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_CHAT_ID`, `GOOGLE_CLIENT_ID`, `AUTH_SECRET` (32+ characters), `OWNER_EMAIL`, `SIGNUP_OPEN`. Frontend also `VITE_GOOGLE_CLIENT_ID`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
 
 Secrets: the Atlas connection string lives only in `backend/.env`, never in code, docs or commits. The password was shared in chat on 2026-10-22, so rotate it in Atlas once the app runs. Atlas Network Access must allow the machine running the backend.
 
@@ -69,9 +69,19 @@ Day, Task, Comment, Carry-over and Period are as defined in the project descript
 - **Stuck:** a task carried 5 or more days gets the "stuck" row ground.
 - **Order:** tasks keep their insertion order within a day; carried-in tasks come first, in their previous order. The owner can reorder a day's tasks by dragging or with Alt+↑/↓; the order is stored per day and is not carried forward. **[Owner, 2026-11-03]**
 
+## 4a. Sign-in and ownership
+
+**[Owner, 2026-12-10]** Anyone can have an account with a private journal. The rest is **[Call]**.
+
+- The web sends Google's ID token to `POST /api/auth/google`; the backend verifies it and returns its own token, sent as `Authorization: Bearer`. Users are matched on Google's `sub`.
+- Every `/api` route needs the token except `health`, `auth/google` and `telegram`. Without a client id and a long enough secret the API answers 503.
+- Every query on tasks, notes and threads filters by `user_id`. Someone else's task or thread is a 404.
+- `SIGNUP_OPEN=false` (the default): only `OWNER_EMAIL` can sign in. It stays false until account deletion and privacy lines exist.
+- Signing out, or a 401, clears the token, cached data and the stored thread.
+
 ## 5. Data model (MongoDB) [Call]
 
-`_id` is an ObjectId, exposed to clients as string `id`.
+`_id` is an ObjectId, exposed to clients as string `id`. `users` holds `google_sub` (unique), `email`, `name`, `created_at`. `tasks`, `comments` and `assistant_threads` carry `user_id`; a note is unique per `(user_id, day)`.
 
 - `tasks`: `day` (str), `text` (str, 1–500 chars), `status` (`open|done|dropped`), `origin_id`, `prev_id` (or null), `origin_day` (str), `closed_on` (day the chain was finished or dropped, or null), `position` (int), `created_at`, `updated_at`.
 - `comments`: `day` (unique), `text` (≤ 50 000 chars), `updated_at`.
@@ -93,6 +103,8 @@ JSON over HTTP under `/api`. Exact shapes are the builder's; these behaviours mu
 | `GET /api/review?start=&end=` | Done count, Remaining count, per-day `{date, done, left}`, Done list and Remaining list (oldest first, with origin day and open days). The client computes ranges for this week, last week, this month. Weeks start Monday. |
 | `GET /api/search?q=` | Matching tasks and notes grouped by day, newest first, each with a snippet. Capped at 50 days of results. |
 | `POST /api/telegram` | Telegram webhook, see §7b. 404 when not set up, 403 on a wrong secret, otherwise 200 at once. |
+| `POST /api/auth/google` | `{credential}` → `{token, user}`; 401 bad credential, 403 sign-up closed. |
+| `GET /api/me` | `{email, name}`. |
 | `GET` / `HEAD /api/health` | Liveness plus a database ping. HEAD returns the same status with no body (monitors probe with it). |
 | `POST /api/assistant` | Body: AG-UI `RunAgentInput` `{threadId, runId, messages, resume?, forwardedProps: {today}}`. Streams AG-UI events as server-sent events; a resume is the same request with `resume[]`. See §7a. |
 | `GET /api/assistant/threads` | Conversations `[{id, title, updated_at, pending}]`, newest first. |
@@ -164,7 +176,7 @@ Decided by the owner: a real assistant in the first build, built with LangChain,
 
 The owner can chat with the same assistant from Telegram **[Owner, 2026-12-10]**. The rest is **[Call]** unless marked.
 
-- **Access:** the webhook checks Telegram's secret header and serves only the private chat `TELEGRAM_CHAT_ID`; other chat ids are logged and ignored.
+- **Access:** the webhook checks Telegram's secret header and serves only the private chat `TELEGRAM_CHAT_ID`; other chat ids are logged and ignored. The chat acts as the `OWNER_EMAIL` account until each user can link their own.
 - **Handling:** 200 first, then background work, one update at a time (single instance). The last 100 `update_id`s are remembered, so a redelivery does nothing. Text messages and button taps only.
 - **Run:** carry-over sync, then the web panel's agent run. Replies are plain text, split at 4096 characters, with "typing" shown meanwhile. The prompt asks for task lists as a count line, then one task per line marked ✅ done, ⬜ open or ➖ dropped **[Owner, 2026-12-10]**.
 - **Conversation:** one thread (`tg-...`) until `/new` **[Owner]**; it appears in the web History.
@@ -194,7 +206,7 @@ Left to the builder: exact request/response shapes, internal module layout, buil
 Open, not blocking the first release:
 - Importing the old history file (done status is lost in it).
 - Copy/export of the weekly summary for reports.
-- Deployment, and with it authentication.
+- Per-user Telegram linking, account deletion, privacy lines (multi-user phases 2 and 3).
 
 ## 11. Done for the first release
 

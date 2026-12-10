@@ -16,7 +16,7 @@ Rules:
 | [0003](0003-separate-repos-http-only.md) | Separate repos, linked only by the HTTP API | Accepted |
 | [0004](0004-dates-as-strings-client-today.md) | Dates as strings; the client decides "today" | Accepted |
 | [0005](0005-carry-over-copy-chains.md) | Carry-over as copy chains with a lazy, idempotent sync | Accepted |
-| [0006](0006-no-login-for-now.md) | No login for now | Accepted |
+| [0006](0006-no-login-for-now.md) | No login for now | Superseded by 0014 |
 | [0007](0007-langchain-swappable-model.md) | LangChain with a provider-swappable model factory | Accepted |
 | [0008](0008-deep-agent-without-subagents.md) | Deep agent with subagents turned off | Accepted |
 | [0009](0009-server-side-conversations.md) | Assistant conversations stored on the server | Accepted |
@@ -24,3 +24,5 @@ Rules:
 | [0011](0011-ag-ui-protocol.md) | AG-UI 1.0 with hand-built events | Accepted |
 | [0012](0012-day-page-focus-layout.md) | Day page "Focus & depth" layout | Accepted |
 | [0013](0013-telegram-today-from-timezone.md) | Telegram: "today" from a stored timezone | Accepted |
+| [0014](0014-google-sign-in.md) | Google sign-in and our own bearer token | Accepted |
+| [0015](0015-user-id-on-every-document.md) | `user_id` on every document | Accepted |
