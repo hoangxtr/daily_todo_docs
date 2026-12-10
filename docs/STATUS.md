@@ -22,6 +22,7 @@ First release + assistant. Plans: `plans/2026-10-22-backend.md`, `plans/2026-10-
 
 ## Next up
 
+- Chat with the assistant from Telegram: investigated (feasible, backend only), not decided yet. Before it: the deployed API has no login (ADR 0006 assumed it only ran on the laptop).
 - FE 11F: browser walk-through of the Day page (widths 320/768/980/1024/1440, dark mode, reduced motion, keyboard, handover and Review screens). Plan `plans/done/2026-11-05-day-focus-redesign.md`, demo `design-assets/day-focus-demo.html`.
 
 - FE 8 browser walk-through: keyboard flow, widths 320/768/1024/1440, dark mode, focus rings (needs the owner or a browser tool).
