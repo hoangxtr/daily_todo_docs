@@ -22,7 +22,8 @@ First release + assistant. Plans: `plans/2026-10-22-backend.md`, `plans/2026-10-
 
 ## Next up
 
-- Multi-user phase 2: each user links their own Telegram chat. Phase 3: account deletion, privacy lines, sign-in rate limit. Spec `superpowers/specs/2026-12-10-multi-user-design.md`. `SIGNUP_OPEN` stays false until both are live and the Google app is published (it is in Testing).
+- Telegram linking works (owner, 2026-12-10). Left (owner): remove `TELEGRAM_CHAT_ID` from Render if still there.
+- Multi-user phase 3: account deletion, privacy lines, sign-in rate limit. Spec `superpowers/specs/2026-12-10-multi-user-design.md`. `SIGNUP_OPEN` stays false until it is live and the Google app is published (it is in Testing).
 - Telegram is live (webhook on `https://daily-todo-be-1.onrender.com`, owner confirmed it works, 2026-12-10). Left (owner): `/revoke` the bot token (it was shared in chat; some earlier messages were also read by an unknown consumer), then update it in `backend/.env` and on Render and register the webhook again.
 - FE 11F: browser walk-through of the Day page (widths 320/768/980/1024/1440, dark mode, reduced motion, keyboard, handover and Review screens). Plan `plans/done/2026-11-05-day-focus-redesign.md`, demo `design-assets/day-focus-demo.html`.
 

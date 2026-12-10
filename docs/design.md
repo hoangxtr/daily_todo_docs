@@ -42,7 +42,7 @@ Anti-goals: a screen that looks like a form, dashboard or project-management too
 | Styling | Plain CSS with the design's tokens as CSS custom properties; CSS Modules or one stylesheet per component. No Tailwind, no UI kit. | **[Call]** |
 | Frontend tests | Vitest, Testing Library | **[Call]** |
 | Assistant | LangChain with Google Gemini (`langchain-google-genai`), model name from config | **[Owner]** LangChain + Gemini; model config **[Call]** |
-| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_CHAT_ID`, `GOOGLE_CLIENT_ID`, `AUTH_SECRET` (32+ characters), `OWNER_EMAIL`, `SIGNUP_OPEN`. Frontend also `VITE_GOOGLE_CLIENT_ID`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
+| Config | Backend `.env` (git-ignored): `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGINS`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GOOGLE_CLIENT_ID`, `AUTH_SECRET` (32+ characters), `OWNER_EMAIL`, `SIGNUP_OPEN`. Frontend also `VITE_GOOGLE_CLIENT_ID`. Frontend `.env`: `VITE_API_URL`. Each repo ships a `.env.example` with no secrets. | **[Call]** |
 
 Secrets: the Atlas connection string lives only in `backend/.env`, never in code, docs or commits. The password was shared in chat on 2026-10-22, so rotate it in Atlas once the app runs. Atlas Network Access must allow the machine running the backend.
 
@@ -105,6 +105,7 @@ JSON over HTTP under `/api`. Exact shapes are the builder's; these behaviours mu
 | `POST /api/telegram` | Telegram webhook, see §7b. 404 when not set up, 403 on a wrong secret, otherwise 200 at once. |
 | `POST /api/auth/google` | `{credential}` → `{token, user}`; 401 bad credential, 403 sign-up closed. |
 | `GET /api/me` | `{email, name}`. |
+| `GET` / `POST` / `DELETE /api/telegram/link` | Status `{available, linked}`; `{timezone}` → `{url}`; disconnect (204). |
 | `GET` / `HEAD /api/health` | Liveness plus a database ping. HEAD returns the same status with no body (monitors probe with it). |
 | `POST /api/assistant` | Body: AG-UI `RunAgentInput` `{threadId, runId, messages, resume?, forwardedProps: {today}}`. Streams AG-UI events as server-sent events; a resume is the same request with `resume[]`. See §7a. |
 | `GET /api/assistant/threads` | Conversations `[{id, title, updated_at, pending}]`, newest first. |
@@ -176,11 +177,12 @@ Decided by the owner: a real assistant in the first build, built with LangChain,
 
 The owner can chat with the same assistant from Telegram **[Owner, 2026-12-10]**. The rest is **[Call]** unless marked.
 
-- **Access:** the webhook checks Telegram's secret header and serves only the private chat `TELEGRAM_CHAT_ID`; other chat ids are logged and ignored. The chat acts as the `OWNER_EMAIL` account until each user can link their own.
-- **Handling:** 200 first, then background work, one update at a time (single instance). The last 100 `update_id`s are remembered, so a redelivery does nothing. Text messages and button taps only.
+- **Access:** the webhook checks Telegram's secret header and serves private chats that are linked to an account; an unlinked chat is told to connect from the web, and nothing is stored for it.
+- **Linking:** "Connect Telegram" on the web gives a `t.me/<bot>?start=<code>` link (single use, 10 minutes, stored hashed). The bot replies with the account's email and offers `/disconnect`. One chat per account.
+- **Handling:** 200 first, then background work, one update at a time per chat (single instance). The last 100 `update_id`s are remembered, so a redelivery does nothing. Text messages and button taps only.
 - **Run:** carry-over sync, then the web panel's agent run. Replies are plain text, split at 4096 characters, with "typing" shown meanwhile. The prompt asks for task lists as a count line, then one task per line marked ✅ done, ⬜ open or ➖ dropped **[Owner, 2026-12-10]**.
 - **Conversation:** one thread (`tg-...`) until `/new` **[Owner]**; it appears in the web History.
-- **Today:** from the timezone the owner sets with `/timezone` **[Owner]** (ADR 0013). Without it the assistant does not run.
+- **Today:** from the chat's timezone (ADR 0013): the browser's at link time, changed with `/timezone` **[Owner]**. Without one the assistant does not run.
 - **Questions:** choice options are numbered in the message and single-choice buttons carry only the numbers; a tapped question shows the answer and loses its buttons, as does an expired one **[Owner, 2026-12-10]**. Confirm and single choice are buttons; multiple choice is answered like `1,3`; free text is the next message. Several questions are asked one by one.
 - **Data:** `telegram_chat`, one row per chat: `timezone`, `thread_id`, `seen`, `answers`.
 
@@ -206,7 +208,7 @@ Left to the builder: exact request/response shapes, internal module layout, buil
 Open, not blocking the first release:
 - Importing the old history file (done status is lost in it).
 - Copy/export of the weekly summary for reports.
-- Per-user Telegram linking, account deletion, privacy lines (multi-user phases 2 and 3).
+- Account deletion (including Telegram links) and privacy lines (multi-user phase 3).
 
 ## 11. Done for the first release
 

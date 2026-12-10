@@ -2,6 +2,7 @@
 
 One line per finished feature, newest first: date · feature · plan · PRs.
 
+- 2026-12-10 · Multi-user phase 2: each user connects their own Telegram from the web, `/disconnect` · plans/done/2026-12-10-multi-user-phase-2.md (checked by the owner) · BE #22, FE #23
 - 2026-12-10 · Multi-user phase 1: Google sign-in, private data per user, existing data moved to the owner · plans/done/2026-12-10-multi-user-phase-1.md · BE #21, FE #22
 - 2026-12-10 · Telegram readability: numbered options with number buttons, answered questions close, task lists with status marks · plans/done/2026-12-10-telegram-readability.md (check in real Telegram pending) · BE #20
 - 2026-12-10 · Chat with the assistant from Telegram (`/timezone`, `/new`, buttons for questions); flaky history test fixed · plans/done/2026-12-10-telegram.md (live; token rotation pending) · BE #19
