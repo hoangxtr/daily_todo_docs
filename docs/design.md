@@ -166,10 +166,10 @@ The owner can chat with the same assistant from Telegram **[Owner, 2026-12-10]**
 
 - **Access:** the webhook checks Telegram's secret header and serves only the private chat `TELEGRAM_CHAT_ID`; other chat ids are logged and ignored.
 - **Handling:** 200 first, then background work, one update at a time (single instance). The last 100 `update_id`s are remembered, so a redelivery does nothing. Text messages and button taps only.
-- **Run:** carry-over sync, then the web panel's agent run. Replies are plain text, split at 4096 characters, with "typing" shown meanwhile.
+- **Run:** carry-over sync, then the web panel's agent run. Replies are plain text, split at 4096 characters, with "typing" shown meanwhile. The prompt asks for task lists as a count line, then one task per line marked ✅ done, ⬜ open or ➖ dropped **[Owner, 2026-12-10]**.
 - **Conversation:** one thread (`tg-...`) until `/new` **[Owner]**; it appears in the web History.
 - **Today:** from the timezone the owner sets with `/timezone` **[Owner]** (ADR 0013). Without it the assistant does not run.
-- **Questions:** confirm and single choice are buttons; multiple choice is answered like `1,3`; free text is the next message. Several questions are asked one by one.
+- **Questions:** choice options are numbered in the message and single-choice buttons carry only the numbers; a tapped question shows the answer and loses its buttons, as does an expired one **[Owner, 2026-12-10]**. Confirm and single choice are buttons; multiple choice is answered like `1,3`; free text is the next message. Several questions are asked one by one.
 - **Data:** `telegram_chat`, one row per chat: `timezone`, `thread_id`, `seen`, `answers`.
 
 ## 8. Repo layout [Call]
