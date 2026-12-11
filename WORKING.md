@@ -70,6 +70,15 @@ End:
 
 Git over SSH uses each repo's own key (`core.sshCommand`); the `gh` switch only affects `gh` commands.
 
+## Handy commands
+
+Remote control server (drive this session from the phone or claude.ai). `caffeinate -i` keeps the Mac from sleeping while it runs; stop with Ctrl+C:
+
+```
+cd todo_app
+caffeinate -i claude remote-control
+```
+
 ## Done means
 
 - The task's tests and checks pass, and the behaviour was seen working (a test, a curl, or the browser).
