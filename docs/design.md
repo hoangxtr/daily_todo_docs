@@ -78,6 +78,8 @@ Day, Task, Comment, Carry-over and Period are as defined in the project descript
 - Every query on tasks, notes and threads filters by `user_id`. Someone else's task or thread is a 404.
 - `SIGNUP_OPEN=false` (the default): only `OWNER_EMAIL` can sign in. It stays false until account deletion and privacy lines exist.
 - Signing out, or a 401, clears the token, cached data and the stored thread.
+- The header's account menu holds the name, Telegram connect or disconnect, Sign out and Delete account (asks first). `/privacy` is readable without signing in.
+- The sign-in limit is in memory and counts by `CF-Connecting-IP`, which Render's Cloudflare layer sets.
 
 ## 5. Data model (MongoDB) [Call]
 
@@ -103,8 +105,9 @@ JSON over HTTP under `/api`. Exact shapes are the builder's; these behaviours mu
 | `GET /api/review?start=&end=` | Done count, Remaining count, per-day `{date, done, left}`, Done list and Remaining list (oldest first, with origin day and open days). The client computes ranges for this week, last week, this month. Weeks start Monday. |
 | `GET /api/search?q=` | Matching tasks and notes grouped by day, newest first, each with a snippet. Capped at 50 days of results. |
 | `POST /api/telegram` | Telegram webhook, see §7b. 404 when not set up, 403 on a wrong secret, otherwise 200 at once. |
-| `POST /api/auth/google` | `{credential}` → `{token, user}`; 401 bad credential, 403 sign-up closed. |
+| `POST /api/auth/google` | `{credential}` → `{token, user}`; 401 bad credential, 403 sign-up closed, 429 after 10 attempts a minute from one client. |
 | `GET /api/me` | `{email, name}`. |
+| `DELETE /api/me` | Removes the account and all its data (204). |
 | `GET` / `POST` / `DELETE /api/telegram/link` | Status `{available, linked}`; `{timezone}` → `{url}`; disconnect (204). |
 | `GET` / `HEAD /api/health` | Liveness plus a database ping. HEAD returns the same status with no body (monitors probe with it). |
 | `POST /api/assistant` | Body: AG-UI `RunAgentInput` `{threadId, runId, messages, resume?, forwardedProps: {today}}`. Streams AG-UI events as server-sent events; a resume is the same request with `resume[]`. See §7a. |
@@ -208,7 +211,6 @@ Left to the builder: exact request/response shapes, internal module layout, buil
 Open, not blocking the first release:
 - Importing the old history file (done status is lost in it).
 - Copy/export of the weekly summary for reports.
-- Account deletion (including Telegram links) and privacy lines (multi-user phase 3).
 
 ## 11. Done for the first release
 
